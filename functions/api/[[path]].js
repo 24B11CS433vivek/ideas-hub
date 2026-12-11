@@ -90,7 +90,7 @@ function clean(list) {
 }
 const SLUG = /^[a-z0-9][a-z0-9-]{0,48}$/;
 
-export async function onRequest({ request, env, params }) {
+async function legacy({ request, env, params }) {
   const route = [].concat(params.path || []).join("/");
   const method = request.method;
   if (!env.ADMIN_PASSWORD) return J({ error: "ADMIN_PASSWORD is not set in Cloudflare" }, 503);
@@ -135,5 +135,90 @@ export async function onRequest({ request, env, params }) {
       return J({ ok: true });
     }
   } catch (e) { return J({ error: e.message }, 502); }
+  return J({ error: "Not found" }, 404);
+}
+
+/* ================= v2: real-time storage on Cloudflare KV (binding name: HUB) ================= */
+const bad = (m, s = 400) => Object.assign(new Error(m), { s });
+const S2 = (v, n) => String(v ?? "").trim().slice(0, n);
+function norm(list) {
+  if (!Array.isArray(list)) throw bad("Invalid project list");
+  const seen = new Set();
+  return list.flat(5).filter(p => p && typeof p === "object").slice(0, 500).map((p, i) => {
+    const title = S2(p.title, 80), link = S2(p.link, 300);
+    if (!title) throw bad("A project has no name");
+    if (!/^(\.\/|\/|https?:\/\/)/.test(link)) throw bad(`Bad link on "${title}" (use ./pages/x.html, /path or https://…)`);
+    let id = S2(p.id, 60) || "p" + Date.now().toString(36) + i;
+    while (seen.has(id)) id += "x"; seen.add(id);
+    return { id, title, summary: S2(p.summary, 300), type: p.type === "backend" ? "backend" : "standalone", link,
+      tag: S2(p.tag, 30) || "Idea", emoji: S2(p.emoji, 4), status: ["live", "beta", "draft"].includes(p.status) ? p.status : "live",
+      pinned: !!p.pinned, added: S2(p.added, 10), hidden: !!p.hidden };
+  });
+}
+const TXT = { siteTitle: 80, badge: 60, tagline: 200, kicker: 40, welcome: 14, welcomeSub: 120, footer: 120 };
+function normS(s) {
+  s = s && typeof s === "object" ? s : {}; const o = {};
+  for (const k in TXT) if (S2(s[k], TXT[k])) o[k] = S2(s[k], TXT[k]);
+  for (const k of ["primary", "dark", "accent"]) if (/^#[0-9a-fA-F]{6}$/.test(s[k] || "")) o[k] = s[k];
+  o.intro = s.intro === "off" ? "off" : "on";
+  return o;
+}
+async function seed({ request, env }) {
+  try { return norm(await (await env.ASSETS.fetch(new URL("/projects.json", request.url))).json()); } catch (e) { return []; }
+}
+const shown = a => a.filter(p => !p.hidden && p.status !== "draft");
+
+export async function onRequest(ctx) {
+  const { request, env, params } = ctx, m = request.method, route = [].concat(params.path || []).join("/");
+  if (!env.HUB) return legacy(ctx);
+  if (m !== "GET") {
+    const o = request.headers.get("origin");
+    if (o && new URL(o).host !== new URL(request.url).host) return J({ error: "Bad origin" }, 403);
+  }
+  try {
+    if (route === "public" && m === "GET") {
+      const raw = await env.HUB.get("pub");
+      return new Response(raw || JSON.stringify({ projects: shown(await seed(ctx)), settings: {}, v: "seed" }),
+        { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=5" } });
+    }
+    if (route === "hit" && m === "POST") {
+      const { id } = await request.json().catch(() => ({}));
+      if (typeof id === "string" && id && id.length <= 60) {
+        const h = (await env.HUB.get("hits", "json")) || {};
+        if (h[id] || Object.keys(h).length < 600) { h[id] = (h[id] || 0) + 1; await env.HUB.put("hits", JSON.stringify(h)); }
+      }
+      return new Response(null, { status: 204 });
+    }
+    if (route === "login" || route === "logout") return legacy(ctx);
+    if (!env.ADMIN_PASSWORD) return J({ error: "ADMIN_PASSWORD is not set in Cloudflare" }, 503);
+    if (!(await isAdmin(request, env))) return J({ error: "Unauthorized" }, 401);
+    if (route === "me") return J({ ok: true, kv: true });
+    const getD = async () => (await env.HUB.get("data", "json")) || { projects: await seed(ctx), settings: {} };
+    if (route === "data" && m === "GET") {
+      const d = await getD();
+      return J({ projects: d.projects || [], settings: d.settings || {}, hits: (await env.HUB.get("hits", "json")) || {} });
+    }
+    if (route === "data" && m === "PUT") {
+      const b = await request.json().catch(() => { throw bad("Bad request"); }), cur = await getD();
+      const P = b.projects ? norm(b.projects) : cur.projects, S = b.settings ? normS(b.settings) : cur.settings || {};
+      await Promise.all([
+        env.HUB.put("data", JSON.stringify({ projects: P, settings: S })),
+        env.HUB.put("pub", JSON.stringify({ projects: shown(P), settings: S, v: Date.now() }))
+      ]);
+      return J({ ok: true });
+    }
+    if (route === "page") {
+      const slug = new URL(request.url).searchParams.get("slug") || "";
+      if (!SLUG.test(slug)) throw bad("Bad page name (a-z, 0-9, dashes)");
+      if (m === "GET") { const c = await env.HUB.get("page:" + slug); return c == null ? J({ error: "Page not found" }, 404) : J({ content: c }); }
+      if (m === "DELETE") { await env.HUB.delete("page:" + slug); return J({ ok: true }); }
+      if (m === "PUT") {
+        const { content } = await request.json().catch(() => ({}));
+        if (typeof content !== "string" || !content.trim() || content.length > 5e6) throw bad("HTML is empty or over 5 MB");
+        await env.HUB.put("page:" + slug, content);
+        return J({ ok: true, link: "/p/" + slug });
+      }
+    }
+  } catch (e) { return J({ error: e.message }, e.s || 500); }
   return J({ error: "Not found" }, 404);
 }
