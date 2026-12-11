@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome — Ideas & Projects Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --white: #fff;
+  --milk: #fbf8f6;
+  --latte: #eee2d7;
+  --caramel: #b9814c;
+  --walnut: #7a4a27;
+  --espresso: #35200f;
+  --soft: #76604f;
+  --slab: "Unbounded", "Zilla Slab", Rockwell, Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--milk);
+  color: var(--espresso);
+  line-height: 1.6;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--caramel); outline-offset: 2px; }
+::selection { background: var(--caramel); color: #fff; }
+
+/* =========================================================
+   LIQUID WIPE-UP "WELCOME" PRELOADER
+   ========================================================= */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--milk);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+}
+.loader.sweep-out {
+  transform: translateY(-104%);
+  pointer-events: none;
+}
+
+/* Rising liquid column from bottom to top */
+.liquid-rise {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0%;
+  background: linear-gradient(180deg, var(--walnut) 0%, var(--espresso) 100%);
+  animation: riseUp 1.55s cubic-bezier(0.45, 0.05, 0.25, 1) 0.25s forwards;
+  will-change: height;
+}
+@keyframes riseUp {
+  0%   { height: 0%; }
+  45%  { height: 52%; }
+  100% { height: 112%; }
+}
+
+/* Dual overlapping SVG water waves riding the top edge */
+.wave-crest {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 2px);
+  width: 200%;
+  height: clamp(34px, 7vw, 68px);
+  pointer-events: none;
+}
+.wave-back {
+  fill: var(--caramel);
+  opacity: 0.78;
+  animation: waveFlowBack 2.4s linear infinite;
+  transform: translateY(-8px);
+}
+.wave-front {
+  fill: var(--walnut);
+  animation: waveFlowFront 1.7s linear infinite;
+}
+@keyframes waveFlowFront {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@keyframes waveFlowBack {
+  from { transform: translateX(-50%) translateY(-8px); }
+  to   { transform: translateX(0) translateY(-8px); }
+}
+
+/* Dual-tone kinetic WELCOME typography */
+.welcome-stage {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 20px;
+  user-select: none;
+}
+.welcome-kicker {
+  font-size: clamp(0.72rem, 2vw, 0.9rem);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--caramel);
+  margin-bottom: 10px;
+  opacity: 0;
+  animation: fadeSlide 0.5s ease 0.08s forwards;
+}
+.welcome-word-wrap {
+  position: relative;
+  display: inline-block;
+}
+.welcome-word {
+  font-family: var(--slab);
+  font-weight: 700;
+  font-size: clamp(3.1rem, 12.5vw, 8.2rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  display: flex;
+  justify-content: center;
+  gap: 0.02em;
+}
+.welcome-word span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(34px) rotate(4deg);
+  animation: charPop 0.55s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+  animation-delay: calc(var(--i) * 45ms);
+}
+@keyframes charPop {
+  to { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+@keyframes fadeSlide {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Base dark ink word + bright milk overlay clipped synchronously with rising liquid */
+.welcome-ink { color: var(--espresso); }
+.welcome-foam {
+  position: absolute;
+  inset: 0;
+  color: var(--milk);
+  clip-path: inset(100% 0 0 0);
+  animation: foamReveal 1.55s cubic-bezier(0.45, 0.05, 0.25, 1) 0.25s forwards;
+}
+@keyframes foamReveal {
+  0%   { clip-path: inset(100% 0 0 0); }
+  45%  { clip-path: inset(48% 0 0 0); }
+  100% { clip-path: inset(0% 0 0 0); }
+}
+
+.welcome-sub {
+  margin-top: 16px;
+  font-size: clamp(0.88rem, 2.2vw, 1.05rem);
+  color: var(--soft);
+  font-weight: 500;
+  opacity: 0;
+  animation: fadeSlide 0.5s ease 0.35s forwards;
+}
+.skip-btn {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 5;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: rgba(251, 248, 246, 0.9);
+  color: var(--espresso);
+  border: 1.5px solid var(--espresso);
+  transition: transform 0.2s, background 0.2s;
+}
+.skip-btn:hover { background: var(--latte); transform: translateY(-2px); }
+
+/* =========================================================
+   MAIN PAGE LAYOUT
+   ========================================================= */
+.wrap {
+  max-width: 1160px;
+  margin: auto;
+  padding: 0 20px;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+body.ready .wrap {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-top: 34px;
+  padding-bottom: 22px;
+}
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 20px 4px 20px 4px;
+  background: var(--latte);
+  color: var(--walnut);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+h1 {
+  font-family: var(--slab);
+  font-size: clamp(2.1rem, 5vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+header p {
+  color: var(--soft);
+  margin-top: 6px;
+  max-width: 580px;
+}
+
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  flex: 1 1 300px;
+  justify-content: flex-end;
+}
+.find {
+  position: relative;
+  flex: 1 1 230px;
+  max-width: 340px;
+}
+.find input {
+  width: 100%;
+  padding: 12px 18px;
+  border: 2px solid var(--espresso);
+  border-radius: 30px 6px 30px 6px;
+  background: var(--white);
+  transition: border-radius 0.35s, box-shadow 0.35s;
+}
+.find input:focus {
+  border-radius: 6px 30px 6px 30px;
+  box-shadow: 6px 6px 0 var(--latte);
+  outline: 0;
+}
+
+.btn-primary, .btn-ghost {
+  padding: 12px 18px;
+  border-radius: 24px 6px 24px 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: 2px solid var(--espresso);
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--walnut);
+  color: var(--white);
+}
+.btn-primary:hover {
+  background: var(--espresso);
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 var(--caramel);
+}
+.btn-ghost {
+  background: var(--white);
+  color: var(--espresso);
+}
+.btn-ghost:hover {
+  background: var(--latte);
+  transform: translateY(-2px);
+}
+
+/* Summary Shelf Strip */
+.stats-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 26px;
+}
+.stat-cup {
+  background: var(--white);
+  border: 2px solid var(--espresso);
+  border-radius: 14px 14px 28px 28px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 5px 5px 0 var(--latte);
+}
+.stat-cup span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+.stat-cup b {
+  font-family: var(--slab);
+  font-size: 1.85rem;
+  line-height: 1;
+  color: var(--walnut);
+}
+
+/* Main Sheet Container */
+.sheet {
+  background: var(--white);
+  border: 2px solid var(--espresso);
+  border-radius: 4px 44px 4px 44px;
+  box-shadow: 10px 10px 0 var(--latte);
+  margin-bottom: 50px;
+  overflow: hidden;
+}
+.sheet-top {
+  background: var(--espresso);
+  color: var(--white);
+  padding: 24px 28px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.sheet-top::after {
+  content: "";
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  right: -60px;
+  top: -85px;
+  border-radius: 50%;
+  border: 24px solid var(--walnut);
+  box-shadow: 0 0 0 12px var(--espresso), 0 0 0 16px var(--walnut);
+  opacity: 0.65;
+  pointer-events: none;
+}
+.sheet-top h2 {
+  font-family: var(--slab);
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  position: relative;
+  z-index: 1;
+}
+.sheet-top p {
+  font-size: 0.9rem;
+  color: #dcc7b4;
+  position: relative;
+  z-index: 1;
+}
+
+/* Filter Tabs */
+.tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 14px 24px 0;
+  border-bottom: 2px solid var(--latte);
+  background: var(--milk);
+}
+.tabs button {
+  padding: 10px 18px;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--soft);
+  border-radius: 18px 18px 0 0;
+  transition: background 0.2s, color 0.2s;
+}
+.tabs button:hover { background: var(--latte); }
+.tabs button[aria-selected="true"] {
+  background: var(--walnut);
+  color: var(--white);
+}
+
+/* Project Cards Grid */
+.grid {
+  padding: 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+.card {
+  background: var(--milk);
+  border: 2px solid var(--espresso);
+  border-radius: 24px 6px 24px 6px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 6px 6px 0 var(--latte);
+  transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1), box-shadow 0.25s, background 0.25s;
+}
+.card:hover {
+  transform: translateY(-6px) rotate(-0.6deg);
+  box-shadow: 9px 11px 0 var(--caramel);
+  background: var(--white);
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 10px;
+  border-radius: 12px 3px 12px 3px;
+}
+.pill.standalone {
+  background: var(--latte);
+  color: var(--walnut);
+  border: 1.5px solid var(--walnut);
+}
+.pill.backend {
+  background: var(--espresso);
+  color: var(--white);
+  border: 1.5px solid var(--espresso);
+}
+.card-tag {
+  font-size: 0.78rem;
+  color: var(--soft);
+  font-weight: 600;
+}
+.card h3 {
+  font-family: var(--slab);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.card p {
+  font-size: 0.92rem;
+  color: var(--soft);
+}
+.route-box {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  background: var(--white);
+  border: 1.5px dashed var(--caramel);
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: var(--walnut);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.open-link {
+  flex: 1;
+  text-align: center;
+  padding: 10px 14px;
+  border-radius: 18px 4px 18px 4px;
+  background: var(--walnut);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: 2px solid var(--espresso);
+  transition: background 0.2s;
+}
+.open-link:hover { background: var(--espresso); }
+.copy-btn {
+  padding: 10px 12px;
+  border-radius: 14px 4px 14px 4px;
+  border: 2px solid var(--espresso);
+  background: var(--white);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.copy-btn:hover { background: var(--latte); }
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--milk);
+  border-radius: 20px;
+  border: 2px dashed var(--caramel);
+}
+
+/* Coffee-bean burst particles */
+.bean {
+  position: fixed;
+  width: 11px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--walnut);
+  pointer-events: none;
+  z-index: 99;
+  animation: burst 0.8s ease-out forwards;
+}
+.bean::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  bottom: 2px;
+  width: 1.5px;
+  background: var(--latte);
+  transform: rotate(18deg);
+}
+@keyframes burst {
+  to { transform: translate(var(--x), var(--y)) rotate(260deg); opacity: 0; }
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--soft);
+  padding-bottom: 40px;
+}
+footer button {
+  color: var(--walnut);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Mobile & Tablet Tuning */
+@media (max-width: 720px) {
+  .stats-shelf { grid-template-columns: 1fr; gap: 10px; }
+  .header-controls { justify-content: stretch; }
+  .find { max-width: none; }
+  .grid { padding: 18px; grid-template-columns: 1fr; }
+  .sheet-top { padding: 20px; }
+  .tabs { padding: 12px 14px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader { display: none !important; }
+  .wrap { opacity: 1 !important; transform: none !important; }
+  * { animation: none !important; transition: none !important; }
+}
+
+/* ---- v2: futuristic layer ---- */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(122,74,39,.18) 1px,transparent 1px);background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 25%,transparent 80%)}
+.welcome-word{font-size:clamp(2.1rem,10.5vw,6.6rem);font-weight:900;letter-spacing:-.04em}
+.welcome-kicker{font-family:var(--mono);letter-spacing:.2em}
+.load-pct{position:absolute;left:20px;bottom:12px;z-index:5;font-family:var(--slab);font-weight:900;font-size:clamp(2.4rem,9vw,5rem);line-height:1;color:var(--caramel);font-variant-numeric:tabular-nums}
+.load-pct small{font-size:.4em;margin-left:2px}
+h1{font-size:clamp(1.6rem,4.4vw,2.7rem);font-weight:700;letter-spacing:-.04em;line-height:1.1}
+.sheet-top h2{font-size:clamp(1.1rem,2.6vw,1.55rem);letter-spacing:-.03em}
+.card h3{font-size:1.02rem;font-weight:700;letter-spacing:-.02em;line-height:1.3}
+.stat-cup b{font-size:1.5rem}
+.route-box{font-family:var(--mono)}
+.card{position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(185,129,76,.26),transparent 62%)}
+.card:hover::before{opacity:1}
+.card>*{position:relative}
+.card-tag b.new{background:var(--caramel);color:#fff;border-radius:8px 2px 8px 2px;padding:2px 7px;font-size:.7rem;margin-right:6px}
+.skip-btn,.stat-cup span{font-family:var(--mono);font-size:.78rem}
+</style>
+</head>
+<body>
+
+<!-- SATISFYING LIQUID WIPE-UP WELCOME INTRO -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="liquid-rise">
+    <svg class="wave-crest wave-back" viewBox="0 0 200 20" preserveAspectRatio="none">
+      <path d="M0 10 Q 25 0, 50 10 T 100 10 T 150 10 T 200 10 V 20 H 0 Z"/>
+    </svg>
+    <svg class="wave-crest wave-front" viewBox="0 0 200 20" preserveAspectRatio="none">
+      <path d="M0 10 Q 25 20, 50 10 T 100 10 T 150 10 T 200 10 V 20 H 0 Z"/>
+    </svg>
+  </div>
+
+  <div class="welcome-stage">
+    <div class="welcome-kicker">Ideas &amp; Live Builds</div>
+    <div class="welcome-word-wrap">
+      <div class="welcome-word welcome-ink" id="word-ink"></div>
+      <div class="welcome-word welcome-foam" id="word-foam" aria-hidden="true"></div>
+    </div>
+    <div class="welcome-sub">Standalone tools &amp; full-stack experiments in one place.</div>
+  </div>
+
+  <div class="load-pct" aria-hidden="true"><span id="pct">0</span><small>%</small></div>
+  <button class="skip-btn" id="skip-intro" type="button">Skip →</button>
+</div>
+
+<!-- MAIN HUB INTERFACE -->
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand-badge">☕ Idea Lab &amp; Project Directory</div>
+      <h1>Hosted Ideas &amp; Apps</h1>
+      <p>Small useful ideas, shipped as standalone pages and full-stack builds. Pick one and launch.</p>
+    </div>
+    <div class="header-controls">
+      <label class="find">
+        <input id="q" type="search" placeholder="Search projects (press /)" aria-label="Search projects">
+      </label>
+    </div>
+  </header>
+
+  <section class="stats-shelf" aria-label="Project Summary">
+    <div class="stat-cup"><span>Total Hosted Projects</span><b id="stat-all">0</b></div>
+    <div class="stat-cup"><span>Standalone Pages</span><b id="stat-standalone">0</b></div>
+    <div class="stat-cup"><span>Backend &amp; Server Apps</span><b id="stat-backend">0</b></div>
+  </section>
+
+  <main class="sheet">
+    <div class="sheet-top">
+      <div>
+        <h2>Published Directory</h2>
+        <p>Click any project to open it live, or copy its direct shareable URL.</p>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Filter projects">
+      <button role="tab" data-filter="all" aria-selected="true">All Projects</button>
+      <button role="tab" data-filter="standalone" aria-selected="false">Standalone Pages</button>
+      <button role="tab" data-filter="backend" aria-selected="false">Backend &amp; Full-Stack</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <footer>
+    <span id="foot-brand">Hosted on Cloudflare Pages · Press <code>/</code> to search</span>
+    <div>
+      <button type="button" id="replay-intro">Replay Welcome Animation</button>
+    </div>
+  </footer>
+</div>
+
+
+<script>
+const $ = (s, e = document) => e.querySelector(s);
+const $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* 1. Build kinetic WELCOME letters */
+const WORD = "WELCOME";
+const letterHTML = [...WORD].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join("");
+$("#word-ink").innerHTML = letterHTML;
+$("#word-foam").innerHTML = letterHTML;
+
+/* 2. Liquid wipe-up reveal lifecycle */
+const loader = $("#loader");
+let introTimer;
+function runPct() {
+  const el = $("#pct"), t0 = performance.now(), D = 1750;
+  (function tick(t) {
+    const k = Math.min(1, (t - t0) / D);
+    el.textContent = Math.round(k * k * (3 - 2 * k) * 100);
+    if (k < 1 && !loader.classList.contains("sweep-out")) requestAnimationFrame(tick);
+  })(t0);
+}
+function finishIntro() {
+  clearTimeout(introTimer);
+  loader.classList.add("sweep-out");
+  document.body.classList.add("ready");
+  $("#pct").textContent = "100";
+}
+introTimer = setTimeout(finishIntro, 1950);
+runPct();
+$("#skip-intro").addEventListener("click", finishIntro);
+$("#replay-intro").addEventListener("click", () => {
+  document.body.classList.remove("ready");
+  loader.classList.remove("sweep-out");
+  const liquid = $(".liquid-rise");
+  const foam = $("#word-foam");
+  liquid.style.animation = "none";
+  foam.style.animation = "none";
+  void liquid.offsetWidth;
+  liquid.style.animation = "";
+  foam.style.animation = "";
+  introTimer = setTimeout(finishIntro, 1950);
+  runPct();
+});
+
+/* 3. Load the registry (static projects.json, edited from the hidden admin panel) */
+let PROJECTS = [];
+async function load() {
+  try {
+    const r = await fetch("./projects.json", { cache: "no-cache" });
+    if (r.ok) PROJECTS = await r.json();
+  } catch (e) {}
+}
+const getAllProjects = () => PROJECTS.filter(p => !p.hidden);
+const isNew = p => p.added && (Date.now() - new Date(p.added)) < 14 * 864e5;
+function countTo(el, n) {
+  const from = +el.textContent || 0, t0 = performance.now();
+  (function f(t) {
+    const k = Math.min(1, (t - t0) / 600);
+    el.textContent = Math.round(from + (n - from) * k);
+    if (k < 1) requestAnimationFrame(f);
+  })(t0);
+}
+
+/* 4. Coffee-bean burst animation */
+function beans(x, y) {
+  for (let i = 0; i < 9; i++) {
+    const b = document.createElement("i");
+    b.className = "bean";
+    b.style.left = x + "px";
+    b.style.top = y + "px";
+    const a = (i / 9) * Math.PI * 2;
+    b.style.setProperty("--x", Math.cos(a) * 58 + "px");
+    b.style.setProperty("--y", Math.sin(a) * 58 + "px");
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 820);
+  }
+}
+
+/* 5. Render Directory & Stats */
+let activeFilter = "all";
+let query = "";
+
+function render() {
+  const all = getAllProjects();
+  countTo($("#stat-all"), all.length);
+  countTo($("#stat-standalone"), all.filter(p => p.type === "standalone").length);
+  countTo($("#stat-backend"), all.filter(p => p.type === "backend").length);
+
+  const filtered = all.filter(p => {
+    const matchType = activeFilter === "all" || p.type === activeFilter;
+    const text = `${p.title} ${p.summary} ${p.tag} ${p.link}`.toLowerCase();
+    return matchType && (!query || text.includes(query));
+  });
+
+  if (!filtered.length) {
+    $("#grid").innerHTML = `<div class="empty-state"><h3>No matching projects found</h3><p>Try clearing your search filter or check back soon for new ideas.</p></div>`;
+    return;
+  }
+
+  $("#grid").innerHTML = filtered.map(p => {
+    const isBackend = p.type === "backend";
+    const badgeText = isBackend ? "Backend / Server" : "Standalone Page";
+    const routeDisplay = p.link.replace(/^\.\//, "/");
+    return `
+      <article class="card">
+        <div>
+          <div class="card-head">
+            <span class="pill ${isBackend ? "backend" : "standalone"}">${badgeText}</span>
+            <span class="card-tag">${isNew(p) ? '<b class="new">NEW</b>' : ""}${esc(p.tag || "Idea")}</span>
+          </div>
+          <h3>${esc(p.title)}</h3>
+          <p>${esc(p.summary)}</p>
+        </div>
+        <div style="display:grid;gap:10px">
+          <div class="route-box" title="${esc(p.link)}">${esc(routeDisplay)}</div>
+          <div class="card-actions">
+            <a class="open-link" href="${esc(p.link)}" target="_blank" rel="noopener">Open Project ↗</a>
+            <button class="copy-btn" type="button" data-copy="${esc(p.link)}">Copy Link</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+/* 6. Event Listeners */
+$$(".tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeFilter = btn.dataset.filter;
+    $$(".tabs button").forEach(b => b.setAttribute("aria-selected", b === btn));
+    render();
+  });
+});
+
+$("#q").addEventListener("input", e => {
+  query = e.target.value.trim().toLowerCase();
+  render();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement !== $("#q")) {
+    e.preventDefault();
+    $("#q").focus();
+  }
+});
+
+document.addEventListener("click", e => {
+  const copyBtn = e.target.closest("[data-copy]");
+  if (copyBtn) {
+    const raw = copyBtn.dataset.copy;
+    const fullUrl = new URL(raw, window.location.href).href;
+    navigator.clipboard?.writeText(fullUrl);
+    const orig = copyBtn.textContent;
+    copyBtn.textContent = "Copied!";
+    const r = copyBtn.getBoundingClientRect();
+    beans(r.left + r.width / 2, r.top + r.height / 2);
+    setTimeout(() => (copyBtn.textContent = orig), 1400);
+  }
+});
+
+/* Cursor spotlight on cards */
+document.addEventListener("pointermove", e => {
+  const c = e.target.closest?.(".card");
+  if (c) { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); }
+});
+
+/* Hidden admin door: no link anywhere. Type "admin" (laptop) or tap the footer text 7 times (phone). */
+let typed = "", taps = 0, tapTimer;
+const door = () => { location.href = "/admin"; };
+document.addEventListener("keydown", e => {
+  if (/input|textarea|select/i.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  typed = (typed + e.key.toLowerCase()).slice(-5);
+  if (typed === "admin") door();
+});
+$("#foot-brand").addEventListener("click", () => {
+  clearTimeout(tapTimer);
+  if (++taps >= 7) door();
+  tapTimer = setTimeout(() => (taps = 0), 4000);
+});
+
+load().then(render);
+</script>
+</body>
+</html>

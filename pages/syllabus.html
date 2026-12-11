@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VI Semester Syllabus</title>
+<style>
+:root{--white:#fff;--milk:#fbf8f6;--latte:#eee2d7;--caramel:#b9814c;--walnut:#7a4a27;--espresso:#35200f;--soft:#76604f;
+--slab:Rockwell,"Roboto Slab","Zilla Slab","Rockwell Nova",Cambria,Georgia,serif;--sans:"Segoe UI",system-ui,-apple-system,Cantarell,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--milk);color:var(--espresso);line-height:1.6;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:var(--walnut);text-underline-offset:3px;word-break:break-word}
+:focus-visible{outline:3px solid var(--caramel);outline-offset:2px}
+::selection{background:var(--caramel);color:#fff}
+.wrap{max-width:1160px;margin:auto;padding:0 20px}
+
+header{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;padding-top:34px;padding-bottom:22px}
+h1{font-family:var(--slab);font-size:clamp(2rem,5vw,3.4rem);line-height:1.05;letter-spacing:-.02em}
+header p{color:var(--soft);margin-top:6px}
+.find{position:relative;flex:1 1 260px;max-width:380px}
+.find input{width:100%;padding:13px 18px;border:2px solid var(--espresso);border-radius:30px 6px 30px 6px;background:var(--white);transition:border-radius .35s,box-shadow .35s}
+.find input:focus{border-radius:6px 30px 6px 30px;box-shadow:6px 6px 0 var(--latte);outline:0}
+
+/* the six cups */
+.shelf{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;align-items:end;border-bottom:10px solid var(--espresso);padding-bottom:0}
+.cup{position:relative;height:230px;border:3px solid var(--espresso);border-bottom:0;border-radius:14px 14px 40px 40px;background:var(--white);overflow:hidden;text-align:left;transition:transform .3s cubic-bezier(.3,1.6,.5,1),height .3s}
+.cup:hover{transform:translateY(-8px) rotate(-1.2deg)}
+.cup[aria-selected="true"]{height:262px;box-shadow:0 -6px 0 var(--caramel)}
+.fill{position:absolute;left:0;right:0;bottom:0;height:var(--p,0%);background:var(--walnut);transition:height .8s cubic-bezier(.4,1.4,.5,1)}
+.fill svg{position:absolute;left:0;bottom:100%;width:200%;height:14px;fill:var(--walnut);animation:slosh 5s linear infinite;margin-bottom:-1px}
+.cup[data-empty="true"] .fill svg{display:none}
+@keyframes slosh{to{transform:translateX(-50%)}}
+.cup .txt{position:absolute;inset:0;padding:14px 12px;display:flex;flex-direction:column;justify-content:space-between}
+.cup b{font-family:var(--slab);font-size:2rem;line-height:1}
+.cup span{display:block;font-size:.84rem;font-weight:600;line-height:1.25;background:var(--white);border-radius:8px;padding:6px 7px}
+.cup b,.cup small{align-self:flex-start;background:var(--white);border-radius:7px;padding:2px 7px}
+.cup small{font-size:.75rem;color:var(--soft)}
+.under{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:14px 0 30px;color:var(--soft);font-size:.9rem}
+
+/* subject sheet */
+.sheet{background:var(--white);border:2px solid var(--espresso);border-radius:4px 44px 4px 44px;box-shadow:10px 10px 0 var(--latte);margin-bottom:60px;overflow:hidden;animation:pour .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pour{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.top{background:var(--espresso);color:var(--white);padding:30px 32px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;width:260px;height:260px;right:-70px;top:-90px;border-radius:50%;border:26px solid var(--walnut);box-shadow:0 0 0 14px var(--espresso),0 0 0 18px var(--walnut);opacity:.7;pointer-events:none}
+.top h2{font-family:var(--slab);font-size:clamp(1.5rem,3.6vw,2.4rem);line-height:1.15;max-width:760px;position:relative;z-index:1}
+.facts{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:20px;position:relative;z-index:1}
+.facts div{font-size:.8rem;color:#dcc7b4}
+.facts strong{display:block;color:#fff;font-size:1rem;font-weight:600}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:14px 24px 0;border-bottom:2px solid var(--latte)}
+.tabs button{padding:10px 16px;white-space:nowrap;font-weight:600;color:var(--soft);border-radius:18px 18px 0 0}
+.tabs button:hover{background:var(--latte)}
+.tabs button[aria-selected="true"]{background:var(--walnut);color:#fff}
+.body{padding:28px 32px 40px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tools button{border:1.5px solid var(--walnut);border-radius:20px;padding:6px 15px;font-size:.88rem;font-weight:600;color:var(--walnut);transition:background .2s,color .2s}
+.tools button:hover{background:var(--walnut);color:#fff}
+
+.unit{position:relative;padding:0 0 18px 70px}
+.unit::before{content:"";position:absolute;left:23px;top:48px;bottom:0;border-left:3px dotted var(--caramel)}
+.unit:last-child::before{display:none}
+.unit>button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px}
+.dot{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:var(--slab);font-weight:700;border:2px solid var(--espresso);background:conic-gradient(var(--caramel) var(--u,0%),var(--white) 0)}
+.dot i{font-style:normal;background:var(--white);width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.unit h3{font-family:var(--slab);font-size:1.18rem;line-height:1.3}
+.unit .count{font-size:.82rem;color:var(--soft);white-space:nowrap}
+.panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s}
+.panel>div{overflow:hidden;visibility:hidden;transition:visibility .4s}
+.unit.open .panel{grid-template-rows:1fr}
+.unit.open .panel>div{visibility:visible}
+.topics{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 6px;list-style:none}
+.topics button{text-align:left;padding:7px 14px;border-radius:16px 4px 16px 4px;background:var(--latte);border:1.5px solid transparent;transition:transform .15s,background .25s}
+.topics button:hover{border-color:var(--walnut);transform:translateY(-2px)}
+.topics button[aria-pressed="true"]{background:var(--walnut);color:#fff}
+.topics button[aria-pressed="true"]::before{content:"✓ "}
+.topics button.flash{animation:flash 1.1s ease 2}
+@keyframes flash{50%{box-shadow:0 0 0 6px var(--caramel)}}
+.case{margin-top:8px;padding:10px 16px;background:var(--milk);border-radius:12px;border:1.5px dashed var(--caramel);font-size:.94rem}
+
+.list{list-style:none;display:grid;gap:10px}
+.list li{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:start;padding:13px 16px;border-radius:14px;background:var(--milk)}
+.list li>b{font-family:var(--slab);color:var(--walnut)}
+.list.check li{grid-template-columns:30px 1fr}
+.tick{width:26px;height:26px;border-radius:8px 2px 8px 2px;border:2px solid var(--walnut);font-weight:700;line-height:1;flex:none}
+.tick[aria-pressed="true"]{background:var(--walnut);color:#fff}
+.group{font-family:var(--slab);font-size:1.2rem;margin:28px 0 12px}
+.group:first-child{margin-top:0}
+.proj{border:2px solid var(--latte);border-radius:20px 4px 20px 4px;margin-bottom:12px;padding:0 18px}
+.proj summary{cursor:pointer;padding:14px 0;font-weight:700}
+.proj[open]{border-color:var(--walnut)}
+.proj ul{padding:0 0 14px 20px}
+.note{background:var(--latte);border-radius:14px;padding:13px 18px;margin-bottom:18px;font-size:.94rem}
+
+.hits h3{font-family:var(--slab);margin-bottom:16px}
+.hit{display:block;width:100%;text-align:left;padding:12px 16px;border-radius:12px;margin-bottom:8px;background:var(--milk);transition:padding .2s,background .2s}
+.hit:hover{background:var(--latte);padding-left:26px}
+.hit small{display:block;color:var(--soft)}
+mark{background:var(--caramel);color:#fff;border-radius:4px;padding:0 2px}
+.bean{position:fixed;width:11px;height:15px;border-radius:50%;background:var(--walnut);pointer-events:none;z-index:9;animation:burst .8s ease-out forwards}
+.bean::after{content:"";position:absolute;left:5px;top:2px;bottom:2px;width:1.5px;background:var(--latte);transform:rotate(18deg)}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(260deg);opacity:0}}
+footer{font-size:.84rem;color:var(--soft);padding-bottom:40px}
+
+@media(max-width:820px){
+.shelf{grid-template-columns:repeat(3,1fr);row-gap:22px}
+.cup{height:180px}.cup[aria-selected="true"]{height:196px}
+.body{padding:22px 16px 30px}.top{padding:24px 18px}.tabs{padding:12px 10px 0}
+.unit{padding-left:58px}
+}
+@media(max-width:430px){.cup span{font-size:.72rem;padding:4px 5px}.cup{padding:0}.cup .txt{padding:9px 6px}.cup b{font-size:1.4rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{
+body{background:#fff}.shelf,.under,.find,.tabs,.tools,footer,.bean,#view{display:none!important}
+#print{display:block!important}
+#print section{break-before:page}#print section:first-child{break-before:auto}
+#print h2,#print h3{font-family:var(--slab);margin:14px 0 6px}#print ul{padding-left:20px}
+}
+#print{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>VI Semester syllabus</h1><p>B.Tech CSE, Curriculum 2024. Six subjects, one page.</p></div>
+  <label class="find"><input id="q" type="search" placeholder="Search any topic (press /)" aria-label="Search all subjects"></label>
+</header>
+<nav class="shelf" id="shelf" role="tablist" aria-label="Subjects"></nav>
+<div class="under"><span>Tick a topic as you finish it and that subject's cup fills.</span><span id="total"></span></div>
+<main id="view"></main>
+<div id="print"></div>
+<footer>Source: B.Tech (CSE) Program Curriculum 2024, Version 3.0. Faculty and rooms are from your timetable. Keys: 1 to 6 switch subject, / searches. Progress stays in this browser only.</footer>
+</div>
+
+<script>
+const S=[
+{id:"dm",short:"Data Mining",ab:"DM",name:"Data Mining",code:"241AI003",ltpc:"2-0-1-3",fac:"Dr. Subba Rao Polamuri",room:"JWB-102",
+cos:["Illustrate data warehousing architectures and mining concepts for knowledge discovery.","Apply preprocessing techniques to prepare data for mining algorithms.","Build classification models using decision tree induction.","Analyze association rule generation using Apriori and FP-Growth algorithms.","Apply clustering algorithms on given data to find similarity between classes."],
+units:[
+["Data warehousing and OLAP",["Data warehouse: basic concepts","Data warehouse modeling: data cube and OLAP","Data warehouse design and usage","Data warehouse implementation","Data generalization by attribute oriented induction","What is data mining and why data mining","Data mining functionalities","Technologies used","Major issues in data mining","Architecture of data mining systems","Classification of data mining systems"]],
+["Know your data and preprocessing",["Data objects and attribute types","Basic statistical descriptions of data","Data visualization","Measuring data similarity and dissimilarity","Data preprocessing overview","Data cleaning","Data integration and transformation","Data reduction","Data discretization"]],
+["Classification and prediction",["Classification: basic concepts","General approach to solving a classification problem","Decision tree induction","Model overfitting","Evaluating the performance of a classifier","Issues regarding classification and prediction"]],
+["Frequent patterns, associations and correlations",["Basic concepts and methods","Frequent itemset mining methods","Pattern evaluation methods: which patterns are interesting","Association mining to correlation analysis"]],
+["Cluster analysis and complex data mining",["Types of data in cluster analysis","Categorization of major clustering methods","Partitioning methods","Hierarchical methods","Evaluation of clustering","Multidimensional analysis and descriptive mining of complex data objects","Spatial data mining","Multimedia data mining","Text mining","Mining the World Wide Web"]]],
+lab:[["Unit I",["Illustrate the KDD process and explore WEKA/KNIME for preprocessing, classification and clustering","Explain the ETL process for moving data into the data warehouse"]],["Unit II",["Apply statistical descriptions and similarity/dissimilarity measures on given data","Apply preprocessing on a weather training dataset"]],["Unit III",["Classification rules on a given dataset using the ID3 algorithm","Classification rules on student academic performance data using J48"]],["Unit IV",["Association rule generation on credit card data using Apriori","Association rules on contact lenses .arff using FP-Growth"]],["Unit V",["Clustering a given dataset using simple k-means","Apply hierarchical clustering on a dataset"]]],
+books:["Data Mining Concepts and Techniques. Jiawei Han, Micheline Kamber, Jian Pei. 3rd ed., Elsevier. ISBN 978-9380931913","Introduction to Data Mining. Pang-Ning Tan, Michael Steinbach, Vipin Kumar. Pearson. ISBN 978-1-292-02615-2"],
+refs:["Data Mining: Introductory and Advanced Topics. Margaret H. Dunham, Pearson. ISBN 978-8177587852","Data Mining Techniques and Applications: An Introduction. Hongbo Du, Cengage India. ISBN 978-8131519554","Data Warehousing, Data Mining and OLAP. Alex Berson, Stephen J. Smith, McGraw-Hill. ISBN 978-0070062726"],
+links:["https://nptel.ac.in/courses/106105174/","https://www.kdnuggets.com/","https://www.import.io/post/datascientistsvsdataanalystswhythedistinctionmatters/"],
+pnote:"Student activity and trend detection using data mining. Team of 3 or 4. Choose one project below or your own with instructor permission. Evaluated for 25 marks (CIE) on implementation, presentation, 10 minute video, report and viva. Source code goes to GitHub.",
+projects:[
+["Library dataset",["Fields: StudentID, BookID, BorrowDate, ReturnDate, Category","Purpose: measure academic involvement through borrowing patterns","https://www.kaggle.com/datasets/mohamedharris/book-recommendation-dataset","https://www.kaggle.com/datasets/saurabhbagchi/books-dataset","https://www.kaggle.com/datasets/gnanesh/goodreads-books-dataset"]],
+["Attendance dataset",["Fields: StudentID, AttendancePercentage, Class, Section, Subject","Purpose: correlation between attendance and performance","https://www.kaggle.com/datasets/rodsaldanha/student-performance-data","https://www.kaggle.com/datasets/spscientist/students-performance-in-exams","https://www.kaggle.com/datasets/whenamancodes/students-performance"]],
+["Events participation dataset",["Fields: StudentID, EventName, ParticipationType, CertificatesWon, EventCategory","Purpose: analyze co-curricular engagement","https://www.kaggle.com/datasets/ardianumam/student-activity-and-performance","https://www.kaggle.com/datasets/lokhman/extra-curricular-activities-students","https://www.kaggle.com/datasets/abhinavmoudgil95/student-activity-data"]],
+["Student feedback dataset",["Fields: StudentID, CourseRating, TeacherRating, Comment, Sentiment","Purpose: satisfaction trends from text and numeric feedback","https://www.kaggle.com/datasets/mateusdmachado/students-course-evaluations","https://www.kaggle.com/datasets/ananthu017/student-feedback-survey","https://www.kaggle.com/datasets/xplenty/academic-success-with-studentevaluations"]],
+["Step 1: preprocessing",["Remove missing values and duplicates, normalize dates, convert categorical values","Features: LibraryScore (books per semester), AttendanceScore, EventScore (events plus certificates), FeedbackSentiment (NLP polarity)","Merge all datasets on StudentID"]],
+["Step 2: models",["Clustering with K-Means and DBSCAN into high, medium and low engagement","Classification with Decision Tree, Random Forest, Naive Bayes to predict performance or engagement","LDA topic modeling on feedback: teaching quality, course difficulty, infrastructure, stress"]],
+["Step 3: visualization and insights",["Heatmap of attendance vs CGPA, bar chart of library usage by department, pie chart of event participation","Line chart of monthly borrowing, word cloud of feedback","Tools: Matplotlib, Seaborn, Plotly, Power BI"]]]},
+
+{id:"cicd",short:"CI/CD using DevOps",ab:"CICDD",name:"CI/CD using DevOps",code:"241CS019",ltpc:"0-0-1-1",fac:"Konala Padmavathi",room:"JWB-103",
+cos:["Summarize the life cycle of agile software development and develop fundamental programs using DevOps.","Analyze the adoption of DevOps in projects and processes.","Demonstrate the types of continuous integration and continuous delivery in DevOps.","Build an automated CI/CD pipeline using a stack of tools.","Develop basic branching and merging in Git."],
+units:[],
+lab:[["Practical exercises",["Stages of the software development lifecycle, process models, values and principles of agility, and the need for agile development","Extreme automation through XP practices: test first development, refactoring, automating test case writing","The need to automate lifecycle stages through DevOps; capabilities needed for DevOps, continuous integration and continuous delivery","Configure the web application and version control using Git commands and operations","Configure a static code analyzer for the web application; set up its profiles and dashboard","Write a build script (e.g. Maven) that runs the build stages, invokes static analysis and unit tests, and deploys to a server such as Tomcat","Configure Jenkins with the required paths, path variables, users and pipeline views","Configure a Jenkins pipeline to call the build jobs on every version control change; change the landing page background color and check that it runs","Create a pipeline view for the Jenkins pipeline of exercise 8 with user defined messages","Add quality gates for static code analysis to the pipeline","Add quality gates for static unit testing to the pipeline","Add quality gates for code coverage to the pipeline"]],["Additional practice",["Fetch and synchronize a Git repository","Basic branching and merging in Git","Implement form validation"]]],
+books:[],
+refs:["Learning Continuous Integration with Jenkins. Nikhil Pathania, Packt. ISBN 978-1785284830","Jenkins 2: Up and Running. Brent Laster, O'Reilly. ISBN 978-1491979594"],
+links:["https://www.geeksforgeeks.org/what-is-ci-cd/","https://github.com/nkatre/Free-DevOps-Books-1/blob"],
+pnote:"",projects:[]},
+
+{id:"bia",short:"Business Intelligence and Analytics",ab:"BIA",name:"Business Intelligence & Analytics",code:"241CS036",ltpc:"2-0-2-4",fac:"Kasichainula Vydehi",room:"JWB-102",
+cos:["Explain Business Intelligence, Analytics and Decision Support Systems.","List the technologies for decision making and automated decision systems.","Explain sentiment analysis techniques.","Illustrate multicriteria decision making systems and predictive modelling techniques.","Evaluate and validate the performance of automated decision systems and expert systems."],
+units:[
+["Overview of BI, analytics and decision support",["Information systems support for decision making","An early framework for computerized decision support","Concept of Decision Support Systems","A framework for Business Intelligence","Business analytics overview","Brief introduction to big data analytics"]],
+["Decision making",["Introduction and definitions","Phases of the decision making process","Intelligence phase","Design phase","Choice phase","Implementation phase","DSS capabilities","DSS classification","DSS components"]],
+["Neural networks and sentiment analysis",["Basic concepts of neural networks","Developing neural network based systems","Illuminating the black box of ANN with sensitivity","Support vector machines","Process based approach to the use of SVM","Nearest neighbor method for prediction","Sentiment analysis overview","Sentiment analysis applications","Sentiment analysis process","Speech analytics"]],
+["Model based decision making",["DSS modeling","Structure of mathematical models for decision support","Certainty, uncertainty and risk","Decision modeling with spreadsheets","Mathematical programming optimization","Decision analysis with decision tables and decision trees","Multi criteria decision making with pairwise comparisons"]],
+["Automated decision and expert systems",["Automated decision systems","The Artificial Intelligence field","Basic concepts of expert systems","Applications of expert systems","Structure of expert systems","Knowledge engineering","Development of expert systems"]]],
+lab:[["Unit I",["Create interactive dashboards to visualize sales data and identify trends"]],["Unit II",["Build a predictive model to forecast future sales"]],["Unit III",["Use a pretrained sentiment analysis model to classify the sentiment of text data"]],["Unit IV",["Evaluate different investment options considering potential risks and returns"]],["Unit V",["Develop a system to recommend products from purchase history and preferences"]]],
+books:["Business Intelligence and Analytics: Systems for Decision Support. Sharda, Delen, Turban, Aronson, Liang, King. 10th ed., Pearson. ISBN 978-0137025060"],
+refs:["Data Analytics: The Ultimate Beginner's Guide to Data Analytics. Edward Mize. ISBN 9781925997576"],
+links:["https://onlinecourses.nptel.ac.in/noc24_cs65/preview","https://www.geeksforgeeks.org/what-is-business-intelligence/"],
+pnote:"",projects:[]},
+
+{id:"dv",short:"Data Visualization",ab:"DV",name:"Data Visualization",code:"241AI019",ltpc:"2-0-2-4",fac:"Koneti Durga Bhavani",room:"JWB-102",
+cos:["Explain the various types of data and principles of data visualization.","Apply visualization techniques to a problem and its associated dataset.","Apply a structured approach to create effective visualizations.","Outline valuable insights from massive datasets using visualization.","Build visualization dashboards to support decision making."],
+units:[
+["Introduction to visualization",["Introduction to visualization and visual perception","Visual representation of data","Gestalt principles","Information overload"]],
+["Visual representations",["Creating visual representations","Visualization reference model","Visual mapping","Visual analytics","Design of visualization applications"]],
+["Classification of visualization systems",["Classification of visualization systems","Interaction and visualization techniques","Misleading visualizations","Visualization of one, two and multidimensional data","Text and text documents"]],
+["Visualization of groups",["Groups, trees, graphs, clusters and networks","Software visualization","Metaphorical visualization","Various visualization techniques","Data structures used in data visualization"]],
+["Volumetric data and evaluation",["Visualization of volumetric data","Vector fields","Processes and simulations","Visualization of maps","Geographic information and GIS systems","Collaborative visualizations","Evaluating visualizations"]]],
+lab:[["Unit I",["Introduction to various data visualization tools","Basic visualization in Python"]],["Unit II",["Basic visualization in R","Introduction to Tableau and installation"]],["Unit III",["Connecting to data and preparing it for visualization in Tableau","Data aggregation and statistical functions in Tableau"]],["Unit IV",["Data visualizations in Tableau"]],["Unit V",["Basic dashboards in Tableau"]]],
+books:["Interactive Data Visualization: Foundations, Techniques, and Applications. Ward, Grinstein, Keim. A K Peters, 2nd ed. ISBN 978-1-4822-5737-3"],
+refs:["Visualization Analysis & Design. Tamara Munzner, AK Peters. ISBN 978-1466508910","Interactive Data Visualization for the Web. Scott Murray, 2nd ed. ISBN 978-1491921289"],
+links:["https://elearn.nptel.ac.in/shop/iit-workshops/completed/data-visualization-with-r/?v=c86ee0d9d7ed","https://www.geeksforgeeks.org/data-visualization-and-its-importance/"],
+pnote:"Cornerstone project. Team of 4. Choose one below or your own with instructor permission. SEE lab, 50 marks: implementation, presentation, 10 minute video (at least 2 minutes per student) and viva.",
+projects:[
+["Weather data analysis (Python + Matplotlib)",["Daily temperature and humidity trends with line charts and histograms","Concepts: data loading, preprocessing, descriptive statistics, plots"]],
+["Student marks analysis",["CSV of marks: averages, highs and lows, bar charts","Concepts: data wrangling, summary statistics, categorical visualization"]],
+["Health data (BMI) analysis",["Compute BMI from height and weight; bar and pie charts of ranges","Concepts: feature engineering, derived metrics"]],
+["Sales data dashboard (Power BI / Tableau)",["Total sales, top products, region wise sales","Concepts: data cleaning, charts, dashboard design"]],
+["Movie ratings trend analysis",["Ratings over years and top genres from an IMDb dataset","Concepts: filtering, grouping, trend charts"]],
+["E-commerce product analysis",["Price vs rating and category wise product count","Concepts: scatter plots, boxplots, grouping"]],
+["Traffic accident data visualization",["Heatmaps or pie charts by time, age, vehicle type","Concepts: data exploration, visual storytelling"]],
+["Simple stock price visualization",["Candlestick or line chart of historical prices","Concepts: time series visualization"]],
+["COVID-19 country wise case comparison",["Bar or stacked bar charts of cases, deaths, recoveries","Concepts: multi category visualization"]],
+["Social media usage statistics",["Dashboards of screen time and app usage","Concepts: aggregation, basic analytics, infographics"]]]},
+
+{id:"bda",short:"Big Data Analytics",ab:"BDA",name:"Big Data Analytics",code:"241AI004",ltpc:"2-0-1-3",fac:"Alla Devi Prasanthi",room:"JWB-103",
+cos:["Illustrate big data challenges in different domains.","Use various techniques for mining data streams.","Demonstrate the building blocks of Hadoop.","Make use of Pig and Hive to structure big data.","Apply the Spark tool to analyze big data."],
+units:[
+["Introduction to big data",["Introduction to the big data platform","Challenges of conventional systems","Intelligent data analysis","Nature of data","Analytic processes and tools","Analysis vs reporting"]],
+["Stream processing",["Introduction to stream concepts","Stream data model and architecture","Stream computing","Sampling data in a stream","Filtering streams","Counting distinct elements in a stream","Estimating moments","Counting oneness in a window","Decaying window","Real Time Analytics Platform (RTAP) applications"]],
+["Introduction to Hadoop",["History of Hadoop","Hadoop Distributed File System","Components of Hadoop","Analyzing data with Hadoop","Scaling out","Hadoop streaming","Design of HDFS","Java interfaces to HDFS basics","Developing a MapReduce application","How MapReduce works","Anatomy of a MapReduce job run","Failures","Job scheduling","Shuffle and sort","Task execution","MapReduce types and formats","MapReduce features","Hadoop environment"]],
+["Pig and Hive",["Pig architecture","Pig Latin application flow","Basics of Pig Latin","Pig script interfaces","Scripting with Pig Latin","Hive data types","Creating and managing databases and tables","Hive data manipulation language with examples","Querying and analyzing data"]],
+["Spark",["Installing Spark","Spark applications","Jobs, stages and tasks","Resilient Distributed Datasets","Shared variables","Anatomy of a Spark job run"]]],
+lab:[["Unit I",["Hadoop file management: add files and directories, retrieve files, delete files"]],["Unit II",["Load a dataset into HDFS for Spark analysis"]],["Unit III",["Run a basic MapReduce word count program"]],["Unit IV",["Install the Hive framework; create, alter and drop databases and tables","Hive queries and joins to retrieve and display data"]],["Unit V",["Spark SQL on Hive: create a SQLContext and load a Parquet file into a DataFrame","Load the DataFrame into a Hive table","Verify the table in the Hive environment","Execute a Spark SQL query"]]],
+books:["Hadoop: The Definitive Guide. Tom White, O'Reilly, 4th ed. ISBN 978-1491901632","Hadoop for Dummies. deRoos, Zikopoulos, Melnyk, Brown, Coss. Wiley. ISBN 978-1118727128"],
+refs:["Taming the Big Data Tidal Wave. Bill Franks, Wiley. ISBN 978-1118224912","Harness the Power of Big Data. Zikopoulos and others, McGraw Hill. ISBN 9780071808187","Big Data Science & Analytics: A Hands On Approach. Bahga and Madisetti, VPT. ISBN 978-0996025577","Learning Spark: Lightning Fast Big Data Analysis. Holden Karau. ISBN 978-1449358624"],
+links:["http://hadoop.apache.org/","https://cwiki.apache.org/confluence/display/Hive/Home","https://nptel.ac.in/courses/106106142","https://www.cloudera.com/servicesandsupport/tutorials.html","https://www.databricks.com/spark/gettingstartedwithapachespark"],
+pnote:"",projects:[]},
+
+{id:"hcda",short:"Health Care Data Analytics",ab:"HCDA",name:"Health Care Data Analytics",code:"241CS037",ltpc:"2-0-2-4",fac:"Chinnari Mrudula Pothula",room:"JWB-102",
+cos:["Explain fundamentals of healthcare data analytics.","Demonstrate the technologies for analyzing biomedical images.","Apply predictive modeling techniques for clinical data.","Apply predictive analysis techniques for genomic data.","Illustrate NLP and data mining for clinical text."],
+units:[
+["Introduction to healthcare data analytics",["Healthcare data sources and basic analytics","Advanced data analytics for healthcare applications","Practical systems for healthcare","Resources for healthcare data analytics","Electronic Health Records (EHR)","Components of EHR","Coding systems","Benefits of EHR","Barriers to adopting EHR","Challenges of using EHR data"]],
+["Biomedical image analysis and sensor data",["Biomedical imaging modalities","Object detection","Image segmentation","Image registration","Feature extraction","Mining of sensor data in healthcare","Mining sensor data in medical informatics","Challenges in healthcare data analysis","Sensor data mining applications"]],
+["Predictive models for clinical and genomic data",["Introduction, issues and challenges","Different types of integration","Different goals of integrative studies","Validation","Information retrieval for healthcare","Knowledge based information in healthcare and biomedicine","Content of knowledge based information resources","Indexing","Retrieval","Evaluation","Research directions"]],
+["NLP and data mining for clinical text",["Natural Language Processing","Mining information from clinical text","Challenges of processing clinical reports","Clinical applications","Social media analytics for healthcare","Detecting and tracking infectious disease outbreaks","Social media analysis for public health research","Analysis of social media use in healthcare"]],
+["Advanced data analytics for healthcare",["Automated decision systems","The Artificial Intelligence field","Basic concepts of expert systems","Applications of expert systems","Structure of expert systems","Knowledge engineering","Development of expert systems","Location based analytics","Cloud computing","Business intelligence"]]],
+lab:[["Unit I",["Clean and explore the UCI Diabetes dataset to understand its structure and key attributes"]],["Unit II",["Predict readmission within 30 days using the Hospital Readmissions Reduction Program (HRRP) dataset"]],["Unit III",["Survival analysis of cancer patients using the SEER Cancer Incidence dataset"]],["Unit IV",["Segment patients by health care utilization using visit records such as NHAMCS"]],["Unit V",["Analyze health care costs and cost drivers using the MEPS dataset"]]],
+books:["Healthcare Data Analytics. Chandan K. Reddy, Charu C. Aggarwal, CRC Press. ISBN 9780367575687"],
+refs:["Analytics in Healthcare: A Practical Introduction. Christo El Morr, Hossam Ali-Hassan, 2019. ISBN 9783030045067"],
+links:["https://onlinecourses.nptel.ac.in/noc22_hs40/preview","https://nptel.ac.in/courses/109107190"],
+pnote:"",projects:[]}
+];
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const linkify=s=>/^https?:/.test(s)?`<a href="${esc(s)}" target="_blank" rel="noopener">${esc(s)}</a>`:esc(s);
+const KEY="vi-sem-syllabus";
+let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+let cur=0,tab=null;
+const open={};
+
+/* progress: theory topics; lab exercises for lab-only subjects */
+const keys=s=>s.units.length?s.units.flatMap((u,i)=>u[1].map((_,j)=>`${s.id}.u${i}.${j}`))
+  :s.lab.flatMap((g,i)=>g[1].map((_,j)=>`${s.id}.l${i}.${j}`));
+const pct=k=>k.length?Math.round(100*k.filter(x=>done[x]).length/k.length):0;
+
+const wave='<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7Q25 0 50 7T100 7T150 7T200 7V14H0Z"/></svg>';
+$("#shelf").innerHTML=S.map((s,i)=>`<button class="cup" role="tab" data-i="${i}" aria-label="${esc(s.name)}"><div class="fill">${wave}</div><div class="txt"><b>${s.ab.length>3?s.ab.slice(0,4):s.ab}</b><div><span>${esc(s.short)}</span><small></small></div></div></button>`).join("");
+
+function progress(){
+  $$(".cup").forEach((c,i)=>{const p=pct(keys(S[i]));c.style.setProperty("--p",p+"%");c.dataset.empty=!p;$("small",c).textContent=p+"% done";c.setAttribute("aria-selected",i===cur)});
+  const all=S.flatMap(keys);
+  $("#total").textContent=`Overall: ${all.filter(x=>done[x]).length} of ${all.length} items, ${pct(all)}%. Total credits: ${S.reduce((a,s)=>a+ +s.ltpc.split("-")[3],0)}.`;
+  const s=S[cur];
+  $$(".unit").forEach(el=>{const i=+el.dataset.u,k=s.units[i][1].map((_,j)=>`${s.id}.u${i}.${j}`);
+    $(".dot",el).style.setProperty("--u",pct(k)+"%");$(".count",el).textContent=`${k.filter(x=>done[x]).length}/${k.length}`});
+}
+
+const tabsFor=s=>[s.units.length?["units","Units"]:null,["lab",s.units.length?"Lab work":"Exercises"],["cos","Course outcomes"],["books","Books and links"],s.projects.length?["proj","Projects"]:null].filter(Boolean);
+
+function content(s){
+  if(tab==="units"){
+    const o=open[s.id]||(open[s.id]=new Set([0]));
+    return `<div class="tools"><button data-act="all">Open all units</button><button data-act="none">Close all</button><button data-act="random">Pick a topic to revise</button><button data-act="print">Print all subjects</button><button data-act="reset">Clear my ticks</button></div>`+
+    s.units.map((u,i)=>`<article class="unit ${o.has(i)?"open":""}" data-u="${i}"><div class="dot"><i>${["I","II","III","IV","V"][i]}</i></div>
+    <button data-act="toggle" aria-expanded="${o.has(i)}"><h3>${esc(u[0])}</h3><span class="count"></span></button>
+    <div class="panel"><div><ul class="topics">${u[1].map((t,j)=>{const k=`${s.id}.u${i}.${j}`;return `<li><button data-k="${k}" aria-pressed="${!!done[k]}">${esc(t)}</button></li>`}).join("")}</ul>
+    </div></div></article>`).join("");
+  }
+  if(tab==="lab"){
+    const only=!s.units.length;
+    return (only?`<p class="note">This is a lab course. The curriculum lists no theory units, only these exercises.</p><div class="tools"><button data-act="print">Print all subjects</button><button data-act="reset">Clear my ticks</button></div>`:"")+
+    s.lab.map((g,i)=>`<h3 class="group">${g[0]}</h3><ul class="list check">${g[1].map((t,j)=>{const k=`${s.id}.l${i}.${j}`;return `<li><button class="tick" data-k="${k}" aria-pressed="${!!done[k]}" aria-label="Mark done">✓</button><span>${esc(t)}</span></li>`}).join("")}</ul>`).join("");
+  }
+  if(tab==="cos")return `<ul class="list">${s.cos.map((c,i)=>`<li><b>CO${i+1}</b><span>${esc(c)}</span></li>`).join("")}</ul>`;
+  if(tab==="books"){
+    const g=(h,a)=>a.length?`<h3 class="group">${h}</h3><ul class="list">${a.map((b,i)=>`<li><b>${i+1}</b><span>${linkify(b)}</span></li>`).join("")}</ul>`:"";
+    return g("Textbooks",s.books)+g("Reference books",s.refs)+g("Web links",s.links);
+  }
+  return `<p class="note">${esc(s.pnote)}</p>`+s.projects.map(p=>`<details class="proj"><summary>${esc(p[0])}</summary><ul>${p[1].map(x=>`<li>${linkify(x)}</li>`).join("")}</ul></details>`).join("");
+}
+
+function render(){
+  const s=S[cur],T=tabsFor(s);
+  if(!T.some(t=>t[0]===tab))tab=T[0][0];
+  $("#view").innerHTML=`<section class="sheet"><div class="top"><h2>${esc(s.name)}</h2><div class="facts">
+  <div>Course code<strong>${s.code}</strong></div><div>L-T-P-C<strong>${s.ltpc}</strong></div><div>Faculty<strong>${esc(s.fac)}</strong></div><div>Room<strong>James Watt Bhavan, ${s.room}</strong></div></div></div>
+  <div class="tabs" role="tablist">${T.map(t=>`<button role="tab" data-tab="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join("")}</div>
+  <div class="body" id="body">${content(s)}</div></section>`;
+  progress();
+}
+function swap(){ $("#body").innerHTML=content(S[cur]); $$(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab)); progress(); }
+
+function beans(x,y){
+  for(let i=0;i<9;i++){const b=document.createElement("i");b.className="bean";b.style.left=x+"px";b.style.top=y+"px";
+    const a=i/9*6.28;b.style.setProperty("--x",Math.cos(a)*60+"px");b.style.setProperty("--y",Math.sin(a)*60+"px");
+    document.body.appendChild(b);setTimeout(()=>b.remove(),850)}
+}
+function jump(i,u,j){
+  cur=i;tab="units";(open[S[i].id]||(open[S[i].id]=new Set())).add(u);$("#q").value="";render();
+  const el=$(`[data-k="${S[i].id}.u${u}.${j}"]`);el.classList.add("flash");setTimeout(()=>el.scrollIntoView({block:"center"}),60);
+}
+
+function search(q){
+  q=q.trim().toLowerCase();
+  if(!q)return render();
+  const hits=[];
+  S.forEach((s,i)=>{
+    const add=(t,where,tb,u,j)=>{if(t.toLowerCase().includes(q))hits.push({i,t,where,tb,u,j})};
+    s.units.forEach((x,u)=>{add(x[0],"Unit "+(u+1)+" title","units",u,0);x[1].forEach((t,j)=>add(t,"Unit "+(u+1),"units",u,j))});
+    s.lab.forEach(g=>g[1].forEach(t=>add(t,"Lab, "+g[0],"lab")));
+    s.projects.forEach(p=>add(p[0]+": "+p[1].filter(x=>!x.startsWith("http")).join(". "),"Project","proj"));
+    s.cos.forEach((t,j)=>add(t,"CO"+(j+1),"cos"));
+    [...s.books,...s.refs].forEach(t=>add(t,"Book","books"));
+  });
+  const hl=t=>{const at=t.toLowerCase().indexOf(q);return esc(t.slice(0,at))+"<mark>"+esc(t.slice(at,at+q.length))+"</mark>"+esc(t.slice(at+q.length))};
+  $("#view").innerHTML=`<section class="sheet"><div class="body hits"><h3>${hits.length?hits.length+" matches":"No matches. Try a shorter word, like “hive” or “cluster”."}</h3>${hits.map(h=>`<button class="hit" data-hit="${h.i}|${h.tb}|${h.u??""}|${h.j??""}">${hl(h.t)}<small>${esc(S[h.i].name)}, ${h.where}</small></button>`).join("")}</div></section>`;
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const s=S[cur],d=b.dataset;
+  if(b.classList.contains("cup")){cur=+d.i;tab=null;$("#q").value="";render()}
+  else if(d.tab){tab=d.tab;swap()}
+  else if(d.k){done[d.k]=!done[d.k];if(!done[d.k])delete done[d.k];save();b.setAttribute("aria-pressed",!!done[d.k]);progress();
+    if(done[d.k]){const r=b.getBoundingClientRect();beans(r.left+r.width/2,r.top+r.height/2)}}
+  else if(d.hit){const [i,tb,u,j]=d.hit.split("|");if(tb==="units")jump(+i,+u,+j);else{cur=+i;tab=tb;$("#q").value="";render();$(".sheet").scrollIntoView()}}
+  else if(d.act==="toggle"){const el=b.closest(".unit"),u=+el.dataset.u,o=open[s.id];const on=el.classList.toggle("open");b.setAttribute("aria-expanded",on);on?o.add(u):o.delete(u)}
+  else if(d.act==="all"||d.act==="none"){open[s.id]=new Set(d.act==="all"?s.units.map((_,i)=>i):[]);swap()}
+  else if(d.act==="random"){const pool=s.units.flatMap((u,i)=>u[1].map((_,j)=>[i,j])).filter(([i,j])=>!done[`${s.id}.u${i}.${j}`]);
+    if(!pool.length){b.textContent="Every topic is ticked";return}
+    const [u,j]=pool[Math.floor(Math.random()*pool.length)];jump(cur,u,j)}
+  else if(d.act==="print")window.print();
+  else if(d.act==="reset"){if(confirm("Clear all ticks for "+s.name+"?")){Object.keys(done).filter(k=>k.startsWith(s.id+".")).forEach(k=>delete done[k]);save();swap()}}
+});
+$("#q").addEventListener("input",e=>search(e.target.value));
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const typing=document.activeElement===$("#q");
+  if(e.key==="/"&&!typing){e.preventDefault();$("#q").focus()}
+  else if(e.key==="Escape"&&typing){$("#q").value="";render()}
+  else if(!typing&&/^[1-6]$/.test(e.key)){cur=e.key-1;tab=null;render()}
+});
+
+$("#print").innerHTML=S.map(s=>{const ul=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+return `<section><h2>${esc(s.name)} (${s.code}, ${s.ltpc})</h2><p>${esc(s.fac)}, ${s.room}</p><h3>Course outcomes</h3>${ul(s.cos)}${s.units.map((u,i)=>`<h3>Unit ${i+1}: ${esc(u[0])}</h3><p>${esc(u[1].join("; "))}.</p>`).join("")}<h3>Lab work</h3>${ul(s.lab.flatMap(g=>g[1]))}${s.books.length?"<h3>Textbooks</h3>"+ul(s.books):""}<h3>Reference books</h3>${ul(s.refs)}</section>`}).join("");
+render();
+</script>
+</body>
+</html>

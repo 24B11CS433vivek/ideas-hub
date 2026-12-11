@@ -1,0 +1,22 @@
+[
+  {
+    "id": "vi-sem-syllabus",
+    "title": "VI Semester CSE Syllabus",
+    "summary": "Interactive 6-subject tracker with liquid-fill coffee cups, unit checklists, topic search and print mode.",
+    "type": "standalone",
+    "link": "./pages/syllabus.html",
+    "tag": "Academics",
+    "added": "2026-12-01",
+    "hidden": false
+  },
+  {
+    "id": "cloud-status-api",
+    "title": "Cloud Edge Status API",
+    "summary": "Live serverless endpoint running inside this same repository via Cloudflare Pages Functions.",
+    "type": "backend",
+    "link": "./api/status",
+    "tag": "Backend API",
+    "added": "2026-12-01",
+    "hidden": false
+  }
+]
